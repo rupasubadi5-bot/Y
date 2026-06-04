@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SRT NEXUS | LIVE COMMAND</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1f, #000000);
+            min-height: 100vh;
+            overflow: hidden;
+            color: #eef5ff;
+        }
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.96);
+            backdrop-filter: blur(12px);
+            z-index: 10000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .glass-panel {
+            background: rgba(10, 20, 30, 0.65);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 255, 255, 0.35);
+            border-radius: 48px;
+            padding: 32px 28px;
+            width: 90%;
+            max-width: 380px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 255, 255, 0.2);
+        }
+        .login-title {
+            font-weight: 800;
+            font-size: 26px;
+            background: linear-gradient(135deg, #00f0ff, #b100e8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .neo-input {
+            width: 100%;
+            background: #0b121c;
+            border: 1px solid #2a3a4a;
+            border-radius: 28px;
+            padding: 14px 20px;
+            color: white;
+            font-size: 15px;
+            margin-bottom: 16px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .neo-input:focus {
+            border-color: #00f0ff;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+        }
+        .glow-button {
+            background: linear-gradient(90deg, #00c3ff, #0088ff);
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 16px;
+            color: #000;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 0 12px rgba(0, 200, 255, 0.4);
+        }
+        .glow-button:hover {
+            transform: scale(1.01);
+            background: linear-gradient(90deg, #00e0ff, #1e90ff);
+        }
+        .supreme-overlay {
+            position: fixed;
+            inset: 0;
+            background: #01060c;
+            z-index: 999999;
+            display: none;
+            flex-direction: column;
+            border: 2px solid rgba(0, 240, 255, 0.3);
+        }
+        .header-nav {
+            padding: 18px 24px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .brand-main {
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: linear-gradient(120deg, #00f7ff, #ff00e0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .push-status {
+            background: #0a0f1c;
+            border-radius: 60px;
+            padding: 6px 14px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .menu-icon {
+            font-size: 32px;
+            cursor: pointer;
+            background: rgba(0, 240, 255, 0.1);
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+        }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            background: rgba(2, 12, 24, 0.98);
+            backdrop-filter: blur(24px);
+            z-index: 10000001;
+            transition: 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            padding: 24px 20px;
+            border-right: 1px solid #00f0ff80;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar.active { left: 0; }
+        .history-card {
+            background: #07111e;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 14px;
+            border: 1px solid #1e2f40;
+            font-size: 13px;
+        }
+        .request-card {
+            background: rgba(8, 18, 28, 0.75);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            border-radius: 28px;
+            padding: 20px;
+            margin: 16px 20px;
+        }
+        .flex-btns {
+            display: flex;
+            gap: 14px;
+            margin-top: 16px;
+        }
+        .btn-approve {
+            background: #00e676;
+            color: #000;
+            font-weight: 800;
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            flex: 1;
+            cursor: pointer;
+        }
+        .btn-reject {
+            background: #ff3b6f;
+            color: white;
+            font-weight: 800;
+            border: none;
+            padding: 12px;
+            border-radius: 40px;
+            flex: 1;
+            cursor: pointer;
+        }
+        .btn-edit {
+            background: #7b2cbf;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 30px;
+            font-size: 11px;
+            width: 100%;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 0 30px;
+        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #0a121f; }
+        ::-webkit-scrollbar-thumb { background: #00f0ff; border-radius: 10px; }
+        .retry-btn {
+            background: #1f3a4b;
+            border: 1px solid #00f0ff;
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-size: 10px;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="login-screen">
+    <div class="glass-panel">
+        <div class="login-title">◈ SRT NEXUS ◈</div>
+        <input type="text" id="user" class="neo-input" placeholder="USER ID" autocomplete="off">
+        <input type="password" id="pass" class="neo-input" placeholder="PASSWORD">
+        <input type="password" id="vcode" class="neo-input" placeholder="VERIFICATION PIN">
+        <button class="glow-button" onclick="checkLogin()">UNSEAL ACCESS</button>
+        <div style="font-size: 10px; text-align: center; margin-top: 20px; color: #6b8cae;">SECURE TERMINAL // VANGUARD</div>
+    </div>
+</div>
+
+<div class="supreme-overlay" id="main-dash">
+    <div class="sidebar" id="sidebar">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div style="font-weight: 800; font-size: 22px; background: linear-gradient(145deg,#00f0ff,#ff66cc); -webkit-background-clip:text; background-clip:text; color:transparent;">⧉ HISTORY VAULT</div>
+            <div onclick="toggleMenu()" style="font-size: 32px; cursor:pointer; color:#ff5588;">✕</div>
+        </div>
+        <div id="acc-count" class="push-status" style="margin-bottom: 24px;">🔌 CONNECTING...</div>
+        <div id="history-list" style="flex:1; overflow-y: auto; margin-bottom: 20px;"></div>
+        <button onclick="confirmClear()" style="background:#2a0f1c; border:1px solid #ff3366; color:#ff7788; padding:12px; border-radius: 80px; font-weight: bold; cursor:pointer;">🗑️ PURGE HISTORY</button>
+    </div>
+
+    <div class="header-nav">
+        <div class="menu-icon" onclick="toggleMenu()">☰</div>
+        <div class="brand">
+            <div class="brand-main">NOVA OPS · SRT</div>
+            <div style="font-size: 9px; letter-spacing: 1px;">ENCRYPTED NEXUS</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div id="pushIndicator" class="push-status" style="font-size:9px;">🔔 PUSH INIT...</div>
+            <div id="retryPushBtn" class="retry-btn" style="display:none;">⟳ RETRY</div>
+            <div style="width: 12px; height: 12px; background: #12fd01; border-radius: 50%; box-shadow: 0 0 8px #12fd01;"></div>
+        </div>
+    </div>
+
+    <div class="content-area" id="main-content">
+        <div style="text-align: center; padding: 8px 0; letter-spacing: 2px; font-weight: 600; font-size: 12px; color:#7f9fcf;">⚡ LIVE INCOMING REQUESTS ⚡</div>
+        <div id="live-data"></div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, doc, updateDoc, getCountFromServer, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging.js";
+
+    // Your updated Firebase config (including measurementId)
+    const firebaseConfig = {
+        apiKey: "AIzaSyAjJpK-3eNIXFM7V7dWLJhWua5T3fF3_2E",
+        authDomain: "user-store-srt.firebaseapp.com",
+        projectId: "user-store-srt",
+        storageBucket: "user-store-srt.firebasestorage.app",
+        messagingSenderId: "932714544224",
+        appId: "1:932714544224:web:7ecaecb707b59b3b7d1705",
+        measurementId: "G-X72RLVR381"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const messaging = getMessaging(app);
+    const VAPID_KEY = "BFCtfcNfSTV-r8Ax7uHhICmWOal-4iCwSGJrVKJrggkuEDRymlJUQbMrPTPfKf7Pyxpba1iD-xs5YPeQunOEpLk";
+
+    let pushActive = false;
+    let pendingUnsubscribe = null;
+    const notifiedDocs = new Set();
+
+    // Helper: show notification using service worker
+    async function showNotification(title, body) {
+        if (!("Notification" in window)) return;
+        if (Notification.permission === "granted") {
+            const registration = await navigator.serviceWorker.ready;
+            registration.showNotification(title, {
+                body: body,
+                icon: "https://cdn-icons-png.flaticon.com/512/1055/1055687.png",
+                badge: "https://cdn-icons-png.flaticon.com/512/190/190411.png",
+                vibrate: [200, 100, 200],
+                tag: "srt_alert"
+            });
+        }
+    }
+
+    // Register a service worker (blob URL works with proper scope)
+    async function registerServiceWorker() {
+        const swCode = `
+            importScripts("https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js");
+            importScripts("https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js");
+            const firebaseConfig = ${JSON.stringify(firebaseConfig)};
+            firebase.initializeApp(firebaseConfig);
+            const messaging = firebase.messaging();
+            messaging.onBackgroundMessage((payload) => {
+                const title = payload.notification?.title || "🔔 SRT REQUEST";
+                const options = {
+                    body: payload.notification?.body || "New approval pending",
+                    icon: "https://cdn-icons-png.flaticon.com/512/1055/1055687.png",
+                    tag: "srt_background"
+                };
+                self.registration.showNotification(title, options);
+            });
+        `;
+        const blob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(blob);
+        const registration = await navigator.serviceWorker.register(swUrl, { scope: "./" });
+        console.log("Service Worker registered", registration);
+        return registration;
+    }
+
+    // Initialize push notifications (asks for permission)
+    async function initPushNotifications() {
+        const indicator = document.getElementById('pushIndicator');
+        const retryBtn = document.getElementById('retryPushBtn');
+        
+        if (!("serviceWorker" in navigator) || !("Notification" in window)) {
+            indicator.innerHTML = "⚠️ PUSH N/A (browser)";
+            return false;
+        }
+
+        // Request permission explicitly
+        let permission = Notification.permission;
+        if (permission !== "granted") {
+            indicator.innerHTML = "🔔 REQUESTING PERMISSION...";
+            permission = await Notification.requestPermission();
+        }
+        
+        if (permission !== "granted") {
+            indicator.innerHTML = "🔕 NOTIF BLOCKED";
+            retryBtn.style.display = "inline-block";
+            retryBtn.onclick = () => initPushNotifications();
+            return false;
+        }
+
+        try {
+            const swReg = await registerServiceWorker();
+            await navigator.serviceWorker.ready;
+            const token = await getToken(messaging, {
+                vapidKey: VAPID_KEY,
+                serviceWorkerRegistration: swReg
+            });
+            if (token) {
+                console.log("FCM Token:", token);
+                localStorage.setItem('fcm_admin_token', token);
+                indicator.innerHTML = "📡 PUSH ACTIVE";
+                retryBtn.style.display = "none";
+                pushActive = true;
+                // foreground messages
+                onMessage(messaging, (payload) => {
+                    showNotification(payload.notification?.title || "📨 New Request", 
+                                    payload.notification?.body || "Check admin panel");
+                });
+                return true;
+            } else {
+                throw new Error("No token");
+            }
+        } catch (err) {
+            console.error("Push token error:", err);
+            indicator.innerHTML = "⚠️ PUSH ERROR (token)";
+            retryBtn.style.display = "inline-block";
+            retryBtn.onclick = () => initPushNotifications();
+            return false;
+        }
+    }
+
+    // Firestore listener for pending requests + push on new
+    function watchPendingRequests() {
+        if (pendingUnsubscribe) pendingUnsubscribe();
+        const q = query(collection(db, "users"), where("requestStatus", "==", "Approval Pending"));
+        pendingUnsubscribe = onSnapshot(q, (snapshot) => {
+            const container = document.getElementById("live-data");
+            if (!container) return;
+            
+            // detect newly added documents -> trigger push
+            snapshot.docChanges().forEach(change => {
+                if (change.type === "added") {
+                    const docId = change.doc.id;
+                    if (!notifiedDocs.has(docId)) {
+                        notifiedDocs.add(docId);
+                        const data = change.doc.data();
+                        const name = data.userName || "Anonymous";
+                        const item = data.item || "item";
+                        showNotification("📩 NEW APPROVAL REQUEST", `${name} · ${item}`);
+                        setTimeout(() => notifiedDocs.delete(docId), 30000);
+                    }
+                }
+            });
+            
+            // render pending cards
+            if (snapshot.empty) {
+                container.innerHTML = `<div style="text-align:center; padding:40px; color:#3a5a7a;">✨ No pending requests — all clear ✨</div>`;
+                return;
+            }
+            container.innerHTML = "";
+            snapshot.forEach(docSnap => {
+                const u = docSnap.data();
+                const docId = docSnap.id;
+                container.innerHTML += `
+                    <div class="request-card" id="card-${docId}">
+                        <div style="display:flex; justify-content:space-between;">
+                            <span style="font-weight:800; font-size:18px;">${escapeHtml(u.userName || "User")}</span>
+                            <span style="background:#00f0ff20; padding:2px 10px; border-radius:30px;">PENDING</span>
+                        </div>
+                        <div style="margin-top:10px;">📦 ITEM: <strong>${escapeHtml(u.item || "N/A")}</strong></div>
+                        <div>📱 WHATSAPP: ${escapeHtml(u.whatsapp || "N/A")}</div>
+                        <input type="text" id="msg-${docId}" class="neo-input" placeholder="Admin response message" style="margin-top:12px;">
+                        <div class="flex-btns">
+                            <button class="btn-approve" onclick="manageRequest('${docId}', 'Approved', '${escapeHtml(u.userName || '')}', '${escapeHtml(u.item || '')}', '${escapeHtml(u.whatsapp || '')}')">✓ APPROVE</button>
+                            <button class="btn-reject" onclick="manageRequest('${docId}', 'Rejected', '${escapeHtml(u.userName || '')}', '${escapeHtml(u.item || '')}', '${escapeHtml(u.whatsapp || '')}')">✗ REJECT</button>
+                        </div>
+                    </div>`;
+            });
+        });
+    }
+
+    // Approve / Reject logic
+    window.manageRequest = async (docId, status, name, item, whatsapp) => {
+        const msgField = document.getElementById(`msg-${docId}`);
+        const message = msgField ? msgField.value.trim() : "";
+        const finalMsg = message || (status === "Approved" ? "Request approved." : "Request rejected.");
+        try {
+            await updateDoc(doc(db, "users", docId), {
+                requestStatus: status,
+                adminMessage: finalMsg,
+                processedAt: new Date().toISOString()
+            });
+            let logs = JSON.parse(localStorage.getItem('srt_logs_full') || '[]');
+            logs.unshift({ docId, name, item, whatsapp, status, msg: finalMsg, time: new Date().toLocaleString() });
+            localStorage.setItem('srt_logs_full', JSON.stringify(logs.slice(0, 65)));
+            showNotification(`Request ${status}`, `${name} – ${item}`);
+            alert(`✅ Request ${status} successfully!`);
+        } catch (e) {
+            alert("Firestore error: " + e.message);
+        }
+    };
+
+    // Sidebar & history
+    window.toggleMenu = () => {
+        document.getElementById('sidebar').classList.toggle('active');
+        if (document.getElementById('sidebar').classList.contains('active')) loadHistory();
+    };
+    window.loadHistory = () => {
+        const logs = JSON.parse(localStorage.getItem('srt_logs_full') || '[]');
+        const historyDiv = document.getElementById('history-list');
+        if (!logs.length) {
+            historyDiv.innerHTML = `<div style="text-align:center; padding:30px;">📭 No history</div>`;
+            return;
+        }
+        historyDiv.innerHTML = "";
+        logs.forEach(log => {
+            const statusColor = log.status === 'Approved' ? '#23ff87' : '#ff5577';
+            historyDiv.innerHTML += `
+                <div class="history-card">
+                    <div style="display:flex; justify-content:space-between;">
+                        <b>${escapeHtml(log.name)}</b>
+                        <span style="color:${statusColor};">${log.status}</span>
+                    </div>
+                    <div>📦 ${escapeHtml(log.item)}</div>
+                    <div>📞 ${escapeHtml(log.whatsapp)}</div>
+                    <div style="background:#0a1422; border-radius:14px; padding:6px; margin:8px 0;">💬 ${escapeHtml(log.msg)}</div>
+                    <div style="font-size:9px;">${log.time}</div>
+                    <button class="btn-edit" onclick="reEdit('${log.docId}', '${escapeHtml(log.msg).replace(/'/g, "\\'")}')">✎ RE-EDIT</button>
+                </div>`;
+        });
+    };
+    window.reEdit = async (docId, oldMsg) => {
+        const newMsg = prompt("Edit admin message:", oldMsg);
+        if (newMsg && newMsg !== oldMsg) {
+            await updateDoc(doc(db, "users", docId), { adminMessage: newMsg });
+            let logs = JSON.parse(localStorage.getItem('srt_logs_full') || '[]');
+            const idx = logs.findIndex(l => l.docId === docId);
+            if (idx !== -1) { logs[idx].msg = newMsg; localStorage.setItem('srt_logs_full', JSON.stringify(logs)); }
+            loadHistory();
+            alert("Message updated.");
+        }
+    };
+    window.confirmClear = () => {
+        if (confirm("PURGE ALL HISTORY?")) {
+            localStorage.removeItem('srt_logs_full');
+            loadHistory();
+        }
+    };
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+
+    // Start dashboard after login
+    async function startDashboard() {
+        const snap = await getCountFromServer(collection(db, "users"));
+        document.getElementById('acc-count').innerHTML = `👥 ACTIVE USERS: ${snap.data().count}`;
+        await initPushNotifications();
+        watchPendingRequests();
+        loadHistory();
+    }
+
+    window.checkLogin = () => {
+        const uid = document.getElementById('user').value;
+        const pwd = document.getElementById('pass').value;
+        const pin = document.getElementById('vcode').value;
+        if (uid === "SAMRAT" && pwd === "999999" && pin === "000000") {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-dash').style.display = 'flex';
+            startDashboard().catch(console.error);
+        } else {
+            alert("ACCESS DENIED");
+        }
+    };
+</script>
+</body>
+</html>
